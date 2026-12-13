@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3efe7" />
+    <meta name="description" content="Пять авторских промптов, чтобы увидеть свой 2026 год глазами других." />
+    <meta property="og:title" content="Вот это год!" />
+    <meta property="og:description" content="Твой 2026-й глазами других. Выбери, кто подведёт твои итоги." />
+    <meta property="og:type" content="website" />
+    <title>Вот это год!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#scenarios">К сценариям</a>
+    <header class="hero wrap">
+      <div class="kicker"><span>2026</span><span>Итоги года</span></div>
+      <h1>Вот это<br />год!</h1>
+      <p class="hero-lead">Твой год глазами других</p>
+      <p class="hero-copy">Ты весь год рассказывала ChatGPT о своей жизни. Теперь посмотри на неё глазами других.</p>
+      <a class="text-link" href="#scenarios">Выбери, кто подведёт итоги <span aria-hidden="true">↓</span></a>
+    </header>
+
+    <main>
+      <section id="scenarios" class="scenarios wrap" aria-labelledby="scenarios-title">
+        <div class="section-head">
+          <p class="eyebrow">Пять версий одного года</p>
+          <h2 id="scenarios-title">Со стороны виднее</h2>
+        </div>
+        <div id="scenario-list" class="scenario-list"></div>
+      </section>
+
+      <section class="how wrap" aria-labelledby="how-title">
+        <p class="eyebrow">Как это работает</p>
+        <h2 id="how-title">Три коротких шага</h2>
+        <ol>
+          <li><span>01</span><p>Выбери взгляд на свой год</p></li>
+          <li><span>02</span><p>Открой готовый запрос в ChatGPT</p></li>
+          <li><span>03</span><p>Получи персональные итоги из своей истории общения</p></li>
+        </ol>
+        <p class="privacy-note">Промпты открываются в твоём ChatGPT. Сайт не получает и не хранит переписку.</p>
+      </section>
+
+      <section class="next-step wrap" aria-labelledby="next-title">
+        <div>
+          <p class="eyebrow">Следующий этап</p>
+          <h2 id="next-title">Оформить готовые итоги</h2>
+          <p>Генератор карточек для публикации появится в следующей версии.</p>
+        </div>
+        <button class="coming-soon" type="button" disabled>Скоро</button>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>Авторский проект Екатерины Бурыловой</p>
+      <p>Сообщество «ИИ в деле» · 2026</p>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="prompts.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
