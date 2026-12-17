@@ -53,7 +53,7 @@
             <textarea id="card-prompt" rows="8" readonly aria-label="Промпт для подготовки карточек">Выдели из своего предыдущего ответа с моими итогами года до 10 самых важных, разных по смыслу тезисов. Если сильных тезисов меньше, сделай меньше карточек. Объединяй повторы и опускай второстепенное. Выбирай тезисы из всего текста, не пересказывай главы по очереди. Одна карточка раскрывает ровно один тезис. Первая строка — сам тезис как короткое утверждение до 65 знаков. Вторая строка — 2–3 короткие фразы, которые поясняют этот тезис или показывают его на конкретном примере из итогов. Вместе эти фразы занимают не больше 240 знаков. Сохрани интонацию выбранного сценария и факты исходного ответа. Между карточками поставь ровно три дефиса (---) на отдельной строке. Верни только карточки, без нумерации, вступления и Markdown-оформления.</textarea>
             <button class="secondary" id="copy-card-prompt" type="button">Скопировать промпт для карточек</button>
           </details>
-          <form id="card-form">
+          <form id="card-form" novalidate>
             <label for="card-text">Текст итогов</label>
             <textarea id="card-text" rows="8" maxlength="20000" required></textarea>
             <button class="secondary" type="submit">Создать карточки</button>
@@ -71,6 +71,6 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="prompts.js"></script>
-    <script src="app.js"></script>
+    <script src="app.js?v=cards-3"></script>
   </body>
 </html>
