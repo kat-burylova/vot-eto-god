@@ -5,7 +5,7 @@ function chatUrl(prompt) {
   return `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
 }
 
-window.YEAR_PROMPTS.forEach((item, index) => {
+(window.YEAR_PROMPTS || []).forEach((item, index) => {
   const details = document.createElement("details");
   details.className = "scenario";
   details.innerHTML = `
@@ -60,7 +60,6 @@ function showToast(message) {
 const cardForm = document.querySelector("#card-form");
 const cardResults = document.querySelector("#card-results");
 const cardStatus = document.querySelector("#card-status");
-let cardUrls = [];
 
 document.querySelector("#copy-card-prompt")?.addEventListener("click", async () => {
   const prompt = document.querySelector("#card-prompt");
@@ -137,7 +136,7 @@ function makeCard(canvas, lines, index, total) {
   ctx.fillText("kat-burylova.github.io/vot-eto-god", 96, 1285);
 }
 
-cardForm?.addEventListener("submit", async (event) => {
+cardForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   const text = document.querySelector("#card-text").value.trim();
   if (!text) {
@@ -147,13 +146,7 @@ cardForm?.addEventListener("submit", async (event) => {
   const button = cardForm.querySelector("button");
   button.disabled = true;
   cardStatus.textContent = "Готовлю карточки…";
-  const nextUrls = [];
   try {
-    const fonts = Promise.allSettled([
-      Promise.resolve().then(() => document.fonts.load('600 54px Literata', text)),
-      Promise.resolve().then(() => document.fonts.load('400 40px "Golos Text"', text))
-    ]);
-    await Promise.race([fonts, new Promise((resolve) => setTimeout(resolve, 1800))]);
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1350;
@@ -175,10 +168,8 @@ cardForm?.addEventListener("submit", async (event) => {
     const previews = document.createDocumentFragment();
     for (const [i, page] of pages.entries()) {
       makeCard(canvas, page, i + 1, pages.length);
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (!blob) throw new Error("PNG export failed");
-      const url = URL.createObjectURL(blob);
-      nextUrls.push(url);
+      const url = canvas.toDataURL("image/png");
+      if (!url.startsWith("data:image/png;")) throw new Error("PNG export failed");
       const figure = document.createElement("figure");
       figure.className = "card-preview";
       const image = new Image();
@@ -192,11 +183,8 @@ cardForm?.addEventListener("submit", async (event) => {
       previews.append(figure);
     }
     cardResults.replaceChildren(previews);
-    cardUrls.forEach((url) => URL.revokeObjectURL(url));
-    cardUrls = nextUrls;
     cardStatus.textContent = "Карточек готово: " + pages.length;
   } catch (error) {
-    nextUrls.forEach((url) => URL.revokeObjectURL(url));
     cardStatus.textContent = error.message.startsWith("Текст карточки")
       ? error.message
       : "Браузер не смог создать PNG. Попробуй открыть сайт в Safari или Chrome.";
