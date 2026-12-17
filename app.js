@@ -62,6 +62,26 @@ const cardResults = document.querySelector("#card-results");
 const cardStatus = document.querySelector("#card-status");
 let cardUrls = [];
 
+document.querySelector("#copy-card-prompt")?.addEventListener("click", async () => {
+  const prompt = document.querySelector("#card-prompt");
+  try {
+    await navigator.clipboard.writeText(prompt.value);
+    showToast("Промпт скопирован");
+  } catch {
+    prompt.focus();
+    prompt.select();
+    showToast("Скопируй выделенный текст");
+  }
+});
+
+function splitChapters(text) {
+  const hasSeparators = /^\s*---\s*$/mu.test(text);
+  const mark = hasSeparators
+    ? /^\s*---\s*$/mu
+    : /\n(?=[ \t]*(?:#{1,6}[ \t]+|(?:\*\*)?\d{1,2}[.)][ \t]+))/u;
+  return text.split(mark).map((chapter) => chapter.trim()).filter(Boolean);
+}
+
 function wrapCardText(ctx, text, width) {
   const lines = [];
   let line = "";
@@ -125,12 +145,17 @@ cardForm?.addEventListener("submit", async (event) => {
     canvas.height = 1350;
     const ctx = canvas.getContext("2d");
     ctx.font = '400 40px "Golos Text", sans-serif';
-    const lines = text.split(/\r?\n/u).flatMap((line) => {
-      const clean = line.replace(/^\s*#{1,6}\s+/u, "").replace(/\*\*(.+?)\*\*/gu, "$1").trim();
-      return clean ? wrapCardText(ctx, clean, 888) : [""];
-    });
     const pages = [];
-    for (let i = 0; i < lines.length; i += 15) pages.push(lines.slice(i, i + 15));
+    for (const chapter of splitChapters(text)) {
+      const lines = chapter.split(/\r?\n/u).flatMap((line) => {
+        const clean = line.replace(/^\s*#{1,6}\s+/u, "").replace(/\*\*(.+?)\*\*/gu, "$1").trim();
+        return clean ? wrapCardText(ctx, clean, 888) : [""];
+      });
+      for (let i = 0; i < lines.length; i += 15) {
+        const page = lines.slice(i, i + 15);
+        if (page.some(Boolean)) pages.push(page);
+      }
+    }
     const previews = document.createDocumentFragment();
     for (const [i, page] of pages.entries()) {
       makeCard(canvas, page, i + 1, pages.length);
