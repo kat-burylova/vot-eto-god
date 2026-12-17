@@ -31,9 +31,20 @@ window.YEAR_PROMPTS.forEach((item, index) => {
       area.value = item.prompt;
       document.body.append(area);
       area.select();
-      document.execCommand("copy");
-      area.remove();
-      showToast("Промпт скопирован");
+      let copied = false;
+      try { copied = document.execCommand("copy"); } catch {}
+      if (copied) {
+        area.remove();
+        showToast("Промпт скопирован");
+      } else {
+        area.readOnly = true;
+        area.rows = 8;
+        area.setAttribute("aria-label", "Промпт для ручного копирования");
+        details.querySelector(".scenario-body").append(area);
+        area.focus();
+        area.select();
+        showToast("Скопируй выделенный текст");
+      }
     }
   });
   list.append(details);
@@ -45,3 +56,108 @@ function showToast(message) {
   window.clearTimeout(showToast.timer);
   showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2200);
 }
+
+const cardForm = document.querySelector("#card-form");
+const cardResults = document.querySelector("#card-results");
+const cardStatus = document.querySelector("#card-status");
+let cardUrls = [];
+
+function wrapCardText(ctx, text, width) {
+  const lines = [];
+  let line = "";
+  for (const word of text.split(/\s+/u)) {
+    const joined = line ? line + " " + word : word;
+    if (ctx.measureText(joined).width <= width) {
+      line = joined;
+      continue;
+    }
+    if (line) lines.push(line);
+    line = "";
+    for (const character of word) {
+      if (ctx.measureText(line + character).width > width) {
+        lines.push(line);
+        line = "";
+      }
+      line += character;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function makeCard(canvas, lines, index, total) {
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#F3EFE7";
+  ctx.fillRect(0, 0, 1080, 1350);
+  ctx.fillStyle = "#7E2948";
+  ctx.font = "600 78px Literata, Georgia, serif";
+  ctx.fillText("Вот это год!", 96, 175);
+  ctx.fillRect(96, 225, 888, 2);
+  ctx.fillStyle = "#14283E";
+  ctx.font = '400 40px "Golos Text", sans-serif';
+  lines.forEach((line, i) => ctx.fillText(line, 96, 330 + i * 57));
+  ctx.fillStyle = "#7E2948";
+  ctx.fillRect(96, 1195, 888, 2);
+  ctx.font = '600 26px "Golos Text", sans-serif';
+  ctx.fillText("ИИ в деле · " + index + " / " + total, 96, 1244);
+  ctx.fillText("kat-burylova.github.io/vot-eto-god", 96, 1285);
+}
+
+cardForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const text = document.querySelector("#card-text").value.trim();
+  if (!text) {
+    cardStatus.textContent = "Вставь текст итогов.";
+    return;
+  }
+  const button = cardForm.querySelector("button");
+  button.disabled = true;
+  cardStatus.textContent = "Готовлю карточки…";
+  const nextUrls = [];
+  try {
+    await Promise.allSettled([
+      document.fonts.load('600 78px Literata', 'Вот это год!'),
+      document.fonts.load('400 40px "Golos Text"', text),
+      document.fonts.load('600 26px "Golos Text"', 'ИИ в деле')
+    ]);
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext("2d");
+    ctx.font = '400 40px "Golos Text", sans-serif';
+    const lines = text.split(/\r?\n/u).flatMap((line) => {
+      const clean = line.replace(/^\s*#{1,6}\s+/u, "").replace(/\*\*(.+?)\*\*/gu, "$1").trim();
+      return clean ? wrapCardText(ctx, clean, 888) : [""];
+    });
+    const pages = [];
+    for (let i = 0; i < lines.length; i += 15) pages.push(lines.slice(i, i + 15));
+    const previews = document.createDocumentFragment();
+    for (const [i, page] of pages.entries()) {
+      makeCard(canvas, page, i + 1, pages.length);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("PNG export failed");
+      const url = URL.createObjectURL(blob);
+      nextUrls.push(url);
+      const figure = document.createElement("figure");
+      figure.className = "card-preview";
+      const image = new Image();
+      image.src = url;
+      image.alt = page.join(" ").trim();
+      const download = document.createElement("a");
+      download.href = url;
+      download.download = "vot-eto-god-" + (i + 1) + ".png";
+      download.textContent = "Скачать PNG №" + (i + 1);
+      figure.append(image, download);
+      previews.append(figure);
+    }
+    cardResults.replaceChildren(previews);
+    cardUrls.forEach((url) => URL.revokeObjectURL(url));
+    cardUrls = nextUrls;
+    cardStatus.textContent = "Карточек готово: " + pages.length;
+  } catch {
+    nextUrls.forEach((url) => URL.revokeObjectURL(url));
+    cardStatus.textContent = "Не удалось создать карточки. Попробуй ещё раз.";
+  } finally {
+    button.disabled = false;
+  }
+});
