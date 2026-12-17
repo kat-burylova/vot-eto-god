@@ -78,6 +78,15 @@ footer { padding-block: 24px 36px; border-top: 1px solid var(--ink); display: fl
 footer p { margin: 0; }
 .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 120px); background: var(--ink); color: var(--paper); padding: 12px 18px; z-index: 10; transition: transform .25s; box-shadow: 6px 6px 0 var(--wine); white-space: nowrap; }
 .toast.show { transform: translate(-50%, 0); }
+.toast:not(.show) { visibility: hidden; }
+#card-form { display: grid; gap: 12px; margin-top: 24px; }
+#card-form button { justify-self: start; }
+#card-text { width: 100%; border: 1px solid var(--ink); background: var(--white); color: var(--ink); padding: 12px; font: inherit; resize: vertical; }
+#card-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 20px; }
+.card-preview { margin: 0; }
+.card-preview img { display: block; width: 100%; height: auto; margin-bottom: 8px; }
+.card-preview a { display: inline-block; padding: 10px 0; }
+.next-step > div { width: 100%; min-width: 0; }
 :focus-visible { outline: 3px solid var(--ochre); outline-offset: 3px; }
 
 @media (min-width: 760px) {
