@@ -119,9 +119,17 @@ function makeCard(canvas, lines, index, total) {
   ctx.font = "600 54px Literata, Georgia, serif";
   const heading = wrapCardText(ctx, lines[0], 888);
   heading.forEach((line, i) => ctx.fillText(line, 96, 330 + i * 68));
-  ctx.font = '400 40px "Golos Text", sans-serif';
-  const body = wrapCardText(ctx, lines[1], 888);
-  body.forEach((line, i) => ctx.fillText(line, 96, 365 + heading.length * 68 + i * 57));
+  const bodyTop = 365 + heading.length * 68;
+  let size = 40;
+  let body;
+  do {
+    ctx.font = '400 ' + size + 'px "Golos Text", sans-serif';
+    body = wrapCardText(ctx, lines[1], 888);
+    if (bodyTop + (body.length - 1) * size * 1.4 <= 1150) break;
+    size -= 2;
+  } while (size >= 30);
+  if (size < 30) throw new Error("Текст карточки №" + index + " слишком длинный. Сократи пояснение.");
+  body.forEach((line, i) => ctx.fillText(line, 96, bodyTop + i * size * 1.4));
   ctx.fillStyle = "#7E2948";
   ctx.fillRect(96, 1195, 888, 2);
   ctx.font = '600 26px "Golos Text", sans-serif';
@@ -141,11 +149,11 @@ cardForm?.addEventListener("submit", async (event) => {
   cardStatus.textContent = "Готовлю карточки…";
   const nextUrls = [];
   try {
-    await Promise.allSettled([
-      document.fonts.load('600 78px Literata', text),
-      document.fonts.load('400 40px "Golos Text"', text),
-      document.fonts.load('600 26px "Golos Text"', 'ИИ в деле')
+    const fonts = Promise.allSettled([
+      Promise.resolve().then(() => document.fonts.load('600 54px Literata', text)),
+      Promise.resolve().then(() => document.fonts.load('400 40px "Golos Text"', text))
     ]);
+    await Promise.race([fonts, new Promise((resolve) => setTimeout(resolve, 1800))]);
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1350;
@@ -155,10 +163,13 @@ cardForm?.addEventListener("submit", async (event) => {
         .filter(Boolean);
       return [heading || "", body.join(" ")];
     });
-    if (pages.length > 10 || pages.some(([heading, body]) =>
-      !heading || heading.length > 65 || !body || body.length > 240
-    )) {
-      cardStatus.textContent = "Нужно до 10 карточек. На каждой — тезис до 65 знаков и пояснение до 240. Скопируй промпт выше и вставь сюда ответ ChatGPT.";
+    if (pages.length > 10) {
+      cardStatus.textContent = "Нашла " + pages.length + " карточек. Оставь до десяти и попробуй снова.";
+      return;
+    }
+    const incomplete = pages.findIndex(([heading, body]) => !heading || !body);
+    if (!pages.length || incomplete >= 0) {
+      cardStatus.textContent = "Проверь карточку №" + (incomplete + 1 || 1) + ". Тезис и пояснение должны быть на отдельных строках. Между карточками оставь пустую строку.";
       return;
     }
     const previews = document.createDocumentFragment();
@@ -184,9 +195,11 @@ cardForm?.addEventListener("submit", async (event) => {
     cardUrls.forEach((url) => URL.revokeObjectURL(url));
     cardUrls = nextUrls;
     cardStatus.textContent = "Карточек готово: " + pages.length;
-  } catch {
+  } catch (error) {
     nextUrls.forEach((url) => URL.revokeObjectURL(url));
-    cardStatus.textContent = "Не удалось создать карточки. Попробуй ещё раз.";
+    cardStatus.textContent = error.message.startsWith("Текст карточки")
+      ? error.message
+      : "Браузер не смог создать PNG. Попробуй открыть сайт в Safari или Chrome.";
   } finally {
     button.disabled = false;
   }
