@@ -27,7 +27,11 @@ a { color: inherit; }
 .skip-link { position: fixed; left: 12px; top: -60px; z-index: 20; background: var(--ink); color: white; padding: 10px 14px; }
 .skip-link:focus { top: 12px; }
 
-.hero { min-height: min(820px, 100svh); padding-block: 30px 14px; display: flex; flex-direction: column; justify-content: space-between; }
+.hero { padding-block: 30px 14px; display: flex; flex-direction: column; }
+.author-intro { max-width: 515px; margin-block: 22px 36px; font-size: .95rem; }
+.author-intro p { margin: 0 0 8px; }
+.author-intro .author-name { color: var(--wine); font-weight: 600; }
+.author-intro a { color: var(--wine); font-weight: 600; text-underline-offset: 3px; }
 .kicker, .eyebrow { font-family: "IBM Plex Mono", monospace; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; }
 .kicker { display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--ink); }
 h1, h2 { font-family: "Literata", Georgia, serif; font-weight: 600; letter-spacing: -.045em; margin: 0; }
