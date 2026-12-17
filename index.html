@@ -46,11 +46,16 @@
 
       <section class="next-step wrap" aria-labelledby="next-title">
         <div>
-          <p class="eyebrow">Следующий этап</p>
           <h2 id="next-title">Оформить готовые итоги</h2>
-          <p>Генератор карточек для публикации появится в следующей версии.</p>
+          <p>Вставь ответ ChatGPT, проверь карточки и сохрани нужные в PNG.</p>
+          <form id="card-form">
+            <label for="card-text">Текст итогов</label>
+            <textarea id="card-text" rows="8" maxlength="20000" required></textarea>
+            <button class="secondary" type="submit">Создать карточки</button>
+          </form>
+          <p id="card-status" role="status"></p>
+          <div id="card-results"></div>
         </div>
-        <button class="coming-soon" type="button" disabled>Скоро</button>
       </section>
     </main>
 
