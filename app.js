@@ -75,11 +75,13 @@ document.querySelector("#copy-card-prompt")?.addEventListener("click", async () 
 });
 
 function splitChapters(text) {
-  const hasSeparators = /^\s*---\s*$/mu.test(text);
-  const mark = hasSeparators
-    ? /^\s*---\s*$/mu
-    : /\n(?=[ \t]*(?:#{1,6}[ \t]+|(?:\*\*)?\d{1,2}[.)][ \t]+))/u;
-  return text.split(mark).map((chapter) => chapter.trim()).filter(Boolean);
+  const normalized = text.replace(/\r\n/gu, "\n")
+    .replace(/^\x60{3}(?:text|plaintext)?[ \t]*\n|\n\x60{3}[ \t]*$/gu, "");
+  const separator = /^[ \t]*(?:---|—{3})[ \t]*$/mu;
+  const heading = /\n(?=[ \t]*(?:#{1,6}[ \t]+|(?:\*\*)?\d{1,2}[.)][ \t]+))/u;
+  const blocks = normalized.split(separator.test(normalized) ? separator : heading);
+  const chapters = blocks.length > 1 ? blocks : normalized.split(/\n[ \t]*\n+/u);
+  return chapters.map((chapter) => chapter.trim()).filter(Boolean);
 }
 
 function wrapCardText(ctx, text, width) {
