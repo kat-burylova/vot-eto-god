@@ -81,7 +81,7 @@ footer p { margin: 0; }
 .toast:not(.show) { visibility: hidden; }
 #card-form { display: grid; gap: 12px; margin-top: 24px; }
 #card-form button { justify-self: start; }
-#card-text { width: 100%; border: 1px solid var(--ink); background: var(--white); color: var(--ink); padding: 12px; font: inherit; resize: vertical; }
+#card-text, #card-prompt { width: 100%; border: 1px solid var(--ink); background: var(--white); color: var(--ink); padding: 12px; font: inherit; resize: vertical; }
 #card-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 20px; }
 .card-preview { margin: 0; }
 .card-preview img { display: block; width: 100%; height: auto; margin-bottom: 8px; }
